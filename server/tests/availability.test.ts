@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { byDay, byHour, compareDays, summarize } from '../src/metrics/availability.js';
 import type { Reading } from '../src/metrics/minutes.js';
+import { toSeries } from '../src/metrics/series.js';
 import { at, flat, series } from './helpers.js';
 
 const periodOf = (readings: Reading[]) => ({ from: readings[0].t, to: readings[readings.length - 1].t });
@@ -57,5 +58,21 @@ describe('compareDays', () => {
     const readings = [...series('2026-02-01T10:00', [0]), ...series('2026-02-02T10:00', [5]), ...series('2026-02-03T11:00', [5])];
     expect(compareDays(readings, '2026-02-01', '2026-02-03')).toBeNull();
     expect(compareDays(readings, '2026-02-01', '2026-02-02')).toMatchObject({ diff: 5, diffPct: null });
+  });
+});
+
+describe('toSeries', () => {
+  it('agrupa por paso y corta la línea donde faltan datos', () => {
+    const readings = [...series('2026-02-01T10:00', [[10, 20], 30]), ...series('2026-02-01T10:05', [40])];
+    const t = readings[0].t;
+    expect(toSeries(readings, 1)).toEqual({
+      stepMinutes: 1,
+      points: [
+        { t, avg: 15, min: 10, max: 20 },
+        { t: t + 60_000, avg: 30, min: 30, max: 30 },
+        { t: t + 120_000, avg: null, min: null, max: null },
+        { t: t + 300_000, avg: 40, min: 40, max: 40 },
+      ],
+    });
   });
 });

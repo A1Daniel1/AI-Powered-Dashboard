@@ -4,7 +4,7 @@
 
 Tablero de la disponibilidad histórica de tiendas de Rappi, con un chatbot que responde en español preguntas sobre los mismos datos.
 
-> **Estado:** el API con la limpieza de datos, las métricas y la detección de caídas ya está desplegado. El tablero con gráficos y el chatbot están **en curso**.
+> **Estado:** el tablero y el chatbot están construidos. Falta medir el chatbot con el Gemini real.
 
 ## Problema
 Un monitor sintético registra cada 10 segundos cuántas tiendas están visibles en la app. La historia viene en 201 CSV sueltos, así que nadie ve a simple vista cuándo hubo caídas ni las distingue del cierre de cada noche. El equipo de operaciones necesita saber qué pasó, cuándo y qué tan grave fue, sin abrir archivos ni escribir consultas.
@@ -25,7 +25,11 @@ Un monitor sintético registra cada 10 segundos cuántas tiendas están visibles
 Las reglas completas están en [docs/01-requisitos.md](docs/01-requisitos.md).
 
 ## Cómo usarlo
-**En la web:** abre el link de arriba. El tablero y el chat todavía están en construcción; por ahora la página confirma que el API responde.
+**En la web:** abre el link de arriba.
+1. Mira los indicadores y el gráfico: las caídas van en rojo y el cierre nocturno en gris.
+2. Filtra por día con los botones de arriba; un punto rojo marca los días con caída. También puedes tocar una caída de la tabla.
+3. Compara dos días en "Día contra día".
+4. Pregúntale al asistente de la derecha, por ejemplo "¿Cuántas caídas hubo y cuál fue la peor?".
 
 **Desde el API:**
 
@@ -35,6 +39,8 @@ Las reglas completas están en [docs/01-requisitos.md](docs/01-requisitos.md).
 | `GET /api/metrics` | Indicadores, promedio por hora y calidad de datos. Acepta `from` y `to` |
 | `GET /api/outages` | Caídas y, aparte, cierres nocturnos. Acepta `from`, `to` y `minDrop` (5 a 90) |
 | `GET /api/days` | Resumen por día. Con `compare=AAAA-MM-DD,AAAA-MM-DD` compara dos días |
+| `GET /api/series` | Serie de tiempo para el gráfico. Acepta `from` y `to` |
+| `POST /api/chat` | Pregunta al asistente; responde en streaming |
 
 Ejemplo: https://ai-powered-dashboard-black.vercel.app/api/outages
 
@@ -53,10 +59,11 @@ La web queda en http://localhost:5173 y el API en http://localhost:3000.
 | `npm run dev` | API y web en modo desarrollo |
 | `npm run build` | Revisa tipos y compila web y server |
 | `npm run typecheck` | Revisa tipos sin compilar |
-| `npm test` | Pruebas del server (34) |
+| `npm test` | Pruebas del server (90) |
+| `npm run eval` | Mide exactitud y latencia del chatbot con Gemini |
 | `npm start` | Sirve el API y la web compilada en un solo puerto (requiere `npm run build`) |
 
-`GEMINI_API_KEY` va en `.env` en local y como variable del proyecto en Vercel. Por ahora es opcional.
+`GEMINI_API_KEY` va en `.env` en local y como variable del proyecto en Vercel. Sin ella el tablero funciona, pero el chat no responde.
 
 ## Arquitectura
 ![Arquitectura](docs/diagramas/01-arquitectura.png)
@@ -72,7 +79,7 @@ La web queda en http://localhost:5173 y el API en http://localhost:3000.
 ### Detección de caídas y cierre nocturno
 ![Detección de caídas](docs/diagramas/03-deteccion-caidas.png)
 
-### Flujo del chatbot (en curso)
+### Flujo del chatbot
 ![Flujo del chatbot](docs/diagramas/04-flujo-chatbot.png)
 
 Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
@@ -80,19 +87,19 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 ## Decisiones clave
 - **Vercel con función serverless.** La web es estática y el API corre como función, con despliegue en cada push. A cambio, la primera solicitud después de un rato sin uso tarda más, porque la función carga los datos.
 - **Datos en memoria, sin base de datos.** Son 67.141 lecturas históricas de solo lectura: caben en memoria y no hay escrituras ni usuarios. Una base agregaría servicio, credenciales y migraciones sin resolver un problema actual. Con datos en vivo o meses de historia, pasaría a una base de series de tiempo.
-- **Herramientas fijas para el chat, sin SQL del modelo.** Gemini solo puede elegir entre 9 herramientas de lectura, y el servidor valida cada parámetro. Una cifra equivocada en operaciones es peor que no responder. A cambio, algunas preguntas muy abiertas quedan sin respuesta.
+- **Herramientas fijas para el chat, sin SQL del modelo.** Gemini solo puede elegir entre 7 herramientas de lectura, y el servidor valida cada parámetro. Una cifra equivocada en operaciones es peor que no responder. A cambio, algunas preguntas muy abiertas quedan sin respuesta.
 - **Una sola fuente de cifras.** El tablero y el chat usan las mismas funciones, así que no pueden dar números distintos para la misma pregunta.
 
 ## Herramientas de IA que usé
 - **En el producto: Gemini.** Entiende la pregunta en español, elige la herramienta y redacta la respuesta. Lo elegí por ser rápido y barato; no calcula cifras ni ve los CSV completos, solo resultados resumidos.
 - **Para construir: [asistente de código].** [Para qué lo usé y por qué.]
-- **Cómo lo controlé:** plan antes de código, revisión de cada cambio y 34 pruebas automáticas, incluidas las cifras del caso.
+- **Cómo lo controlé:** plan antes de código, revisión de cada cambio y 90 pruebas automáticas, incluidas las cifras del caso.
 - **Lo que no delegué:** la regla de caídas, la separación del cierre nocturno y la revisión de las cifras contra los datos.
 
 ## Métricas
 | Métrica | Valor |
 |---|---|
-| Exactitud del chatbot en 10 preguntas con respuesta conocida | Pendiente |
+| Exactitud del chatbot en las 5 preguntas de `npm run eval` | Pendiente |
 | Latencia por pregunta | Pendiente |
 
 ## Límites y próximos pasos
@@ -103,7 +110,7 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 - Falta confirmar con Rappi qué cuenta exactamente el valor; se muestra tal como viene.
 
 **Próximos pasos**
-1. Terminar el tablero y el chatbot, y medir exactitud y latencia.
+1. Medir la exactitud y la latencia del chatbot, y ampliar las preguntas de evaluación.
 2. Revisar con operaciones las 3 caídas y si las 11 p. m. es un cierre programado.
 3. Procesar cada archivo del monitor al llegar y guardarlo en una base de series de tiempo.
 4. Enviar alertas cuando empiece una caída fuera del patrón nocturno.

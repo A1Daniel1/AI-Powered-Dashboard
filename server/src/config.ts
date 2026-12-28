@@ -13,7 +13,8 @@ const emptyAsUndefined = (value: unknown) => (value === '' ? undefined : value);
 
 const schema = z.object({
   PORT: z.preprocess(emptyAsUndefined, z.coerce.number().int().min(1).max(65535).default(3000)),
-  GEMINI_API_KEY: z.preprocess(emptyAsUndefined, z.string().optional()),
+  GEMINI_API_KEY: z.preprocess(emptyAsUndefined, z.string().trim().optional()),
+  GEMINI_MODEL: z.preprocess(emptyAsUndefined, z.string().trim().default('gemini-3.5-flash-lite')),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -24,4 +25,5 @@ if (!parsed.success) {
 export const config = {
   port: parsed.data.PORT,
   geminiApiKey: parsed.data.GEMINI_API_KEY,
+  geminiModel: parsed.data.GEMINI_MODEL,
 };

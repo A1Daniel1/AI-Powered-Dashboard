@@ -16,7 +16,7 @@ const ordered = ({ from, to }: { from?: string; to?: string }) => !from || !to |
 const orderedError = { path: ['from'], message: 'no puede ser posterior a to' };
 
 // Objetos estrictos: un parámetro mal escrito da error en vez de ignorarse en silencio.
-const metricsQuery = z.strictObject(rangeFields).refine(ordered, orderedError);
+const rangeQuery = z.strictObject(rangeFields).refine(ordered, orderedError);
 
 const MIN_DROP_ERROR = 'debe ser un número entero de 5 a 90';
 const outagesQuery = z
@@ -44,7 +44,7 @@ export function apiRoutes(service: MetricsService): Router {
   const router = Router();
 
   router.get('/metrics', (req, res) => {
-    const { period, summary, hours, quality } = found(service.metrics(metricsQuery.parse(req.query)));
+    const { period, summary, hours, quality } = found(service.metrics(rangeQuery.parse(req.query)));
     res.json({
       period: periodJson(period),
       summary: { ...summary, max: extremeJson(summary.max), min: extremeJson(summary.min), last: extremeJson(summary.last) },
@@ -63,6 +63,11 @@ export function apiRoutes(service: MetricsService): Router {
       outages: result.outages.map(incidentJson),
       nightlyClosures: result.nightlyClosures.map(incidentJson),
     });
+  });
+
+  router.get('/series', (req, res) => {
+    const { period, stepMinutes, points } = found(service.series(rangeQuery.parse(req.query)));
+    res.json({ period: periodJson(period), stepMinutes, points: points.map((point) => ({ ...point, t: toLocalIso(point.t) })) });
   });
 
   router.get('/days', (req, res) => {

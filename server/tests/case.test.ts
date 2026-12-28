@@ -6,7 +6,7 @@ import { loadDataset } from '../src/data/load.js';
 import { createMetricsService } from '../src/metrics/service.js';
 
 // Los 201 CSV del caso, de punta a punta. Son las cifras de docs/01-requisitos.md.
-const app = createApp(createMetricsService(loadDataset(DATA_DIR)));
+const app = createApp(createMetricsService(loadDataset(DATA_DIR)), null);
 const get = async (url: string) => {
   const res = await request(app).get(url);
   return { status: res.status, body: res.body };
@@ -69,6 +69,18 @@ describe('GET /api/outages', () => {
   });
 });
 
+describe('GET /api/series', () => {
+  it('usa un punto por minuto en un día y uno cada 10 minutos en todo el rango', async () => {
+    const { body: day } = await get('/api/series?from=2026-02-10&to=2026-02-10');
+    expect(day.stepMinutes).toBe(1);
+    expect(day.points[0].t).toBe('2026-02-10T00:00:00-05:00');
+    const { body: all } = await get('/api/series');
+    expect(all.stepMinutes).toBe(10);
+    expect(all.points.length).toBeLessThan(1_600);
+    expect(Math.max(...all.points.map((p: { max: number | null }) => p.max ?? 0))).toBe(6_198_472);
+  });
+});
+
 describe('GET /api/days', () => {
   it('da los 11 días y no compara si no se pide', async () => {
     const { body } = await get('/api/days');
@@ -95,6 +107,7 @@ describe('errores', () => {
     ['/api/metrics?from=2026-02-01&from=2026-02-02', 'from: debe aparecer una sola vez'],
     ['/api/metrics?from=2026-02-10&to=2026-02-01', 'from: no puede ser posterior a to'],
     ['/api/metrics?desde=2026-02-10', 'desde'],
+    ['/api/series?paso=1', 'paso'],
     ['/api/outages?minDrop=4', 'minDrop: debe ser un número entero de 5 a 90'],
     ['/api/outages?minDrop=mucho', 'minDrop: debe ser un número entero de 5 a 90'],
     ['/api/days?compare=2026-02-09', 'compare: debe traer dos fechas'],

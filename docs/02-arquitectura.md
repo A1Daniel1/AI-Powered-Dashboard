@@ -36,19 +36,20 @@ Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El
 
 | Herramienta | Qué devuelve |
 |---|---|
-| `resumen_datos` | Rango, promedio, máximo, mínimo y calidad |
+| `resumen_datos` | Rango, promedio, máximo, mínimo, última lectura y calidad |
 | `resumen_por_dia` | Promedio, máximo y mínimo de cada día |
-| `extremo` | Momento más alto o más bajo de un rango |
-| `caidas` | Caídas y, aparte, cierres nocturnos |
-| `estadistica` | Promedio, máximo y mínimo por rango, días y horas |
-| `comparar` | Diferencia entre dos rangos |
+| `estadistica` | Promedio, máximo y mínimo por rango, días de la semana y horas |
+| `caidas` | Caídas, la peor y, aparte, los cierres nocturnos |
+| `comparar_dias` | Diferencia entre dos días, en los minutos que ambos tienen |
 | `patron_horario` | Promedio por hora del día |
 | `huecos` | Periodos sin datos |
-| `estado_final` | Situación en la última lectura |
 
 **Controles**
 - Solo existen estas herramientas y todas son de lectura. El modelo no escribe SQL ni código.
-- El servidor valida fechas y parámetros, y limita las consultas por pregunta.
+- El servidor valida los argumentos con zod. Si son inválidos, el modelo recibe el error y puede corregirse.
+- Límites: 500 caracteres por pregunta, 8 mensajes de historial, 5 pasos y 50 segundos.
+- Ante un 429 o una sobrecarga de Gemini reintenta una vez si la espera es corta; si no, muestra un mensaje amable.
+- Si los datos no alcanzan, responde "No tengo ese dato"; si la pregunta es de otro tema, no la contesta. Esto depende de las instrucciones al modelo, por eso se mide con la evaluación.
 - A Gemini solo llegan la pregunta, las instrucciones y resultados resumidos; nunca los CSV completos.
 - `GEMINI_API_KEY` vive en el servidor. Si Gemini falla, el chat lo avisa y el tablero sigue funcionando.
 
@@ -61,10 +62,13 @@ Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El
 | `GET /api/metrics` | Indicadores, promedio por hora y calidad. Acepta `from` y `to` |
 | `GET /api/outages` | Caídas y, aparte, cierres nocturnos. Acepta `from`, `to` y `minDrop` (5 a 90) |
 | `GET /api/days` | Resumen por día. Con `compare=fecha,fecha` compara dos días |
-| `GET /api/series` | Serie de tiempo para el gráfico (pendiente) |
-| `POST /api/chat` | Pregunta al chatbot (pendiente) |
+| `GET /api/series` | Serie de tiempo para el gráfico. Acepta `from` y `to`; un punto por minuto hasta 2 días y cada 10 minutos en rangos mayores |
+| `POST /api/chat` | Pregunta al chatbot; responde en streaming (Server-Sent Events) |
 
 Las fechas van como `AAAA-MM-DD`, en hora de Colombia. Un parámetro inválido o desconocido responde 400 y un rango sin datos, 404.
+
+## Evaluación
+`npm run eval` hace 5 preguntas al Gemini real y reporta exactitud y latencia: pico, caídas, comparación de días, un dato que no existe y una pregunta fuera de tema. Las respuestas esperadas se calculan de los datos.
 
 ## Despliegue en Vercel
 - `vercel.json` compila la web y publica `web/dist`. `/health` y `/api/*` van a la función `api/index.js`, que usa la misma app de Express y lleva los CSV incluidos.

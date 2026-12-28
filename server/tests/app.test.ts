@@ -8,7 +8,7 @@ import { createMetricsService } from '../src/metrics/service.js';
 import { buildDataset } from '../src/data/dataset.js';
 import { csv } from './helpers.js';
 
-const testApp = () => createApp(createMetricsService(buildDataset([{ name: 'a.csv', content: csv({ '06:11:00': 1 }) }])));
+const testApp = () => createApp(createMetricsService(buildDataset([{ name: 'a.csv', content: csv({ '06:11:00': 1 }) }])), null);
 
 afterEach(() => vi.restoreAllMocks());
 

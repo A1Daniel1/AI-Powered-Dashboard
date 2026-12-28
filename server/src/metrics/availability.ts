@@ -1,5 +1,5 @@
 import { toMinutes, type Reading } from './minutes.js';
-import { DAY, dayStart, HOUR, localDay, localHour, MINUTE, weekdayOf } from './time.js';
+import { DAY, dayStart, HOUR, localDay, localHour, MINUTE, weekdayIndex, weekdayOf } from './time.js';
 
 // "Disponibilidad" es la cantidad de tiendas visibles: los datos no traen el total para calcular un porcentaje.
 
@@ -20,6 +20,14 @@ export type DayComparison = {
 };
 
 export const inPeriod = (readings: Reading[], { from, to }: Period) => readings.filter(({ t }) => t >= from && t <= to);
+
+export type TimeFilter = { weekdays?: number[]; fromHour?: number; toHour?: number }; // 0 = domingo; horas incluidas
+
+export const inTimeFilter = (readings: Reading[], { weekdays, fromHour = 0, toHour = 23 }: TimeFilter) =>
+  readings.filter(({ t }) => {
+    const hour = localHour(t);
+    return hour >= fromHour && hour <= toHour && (!weekdays || weekdays.includes(weekdayIndex(t)));
+  });
 
 // La cobertura compara las lecturas que hay con las que debería haber en el periodo.
 export function summarize(readings: Reading[], period: Period): Summary | null {

@@ -1,6 +1,7 @@
 import type { Dataset } from '../data/dataset.js';
-import { byDay, byHour, compareDays, inPeriod, summarize, type Period } from './availability.js';
+import { byDay, byHour, compareDays, inPeriod, inTimeFilter, summarize, type Period, type TimeFilter } from './availability.js';
 import { DEFAULT_MIN_DROP_PCT, detectIncidents, type Incident } from './incidents.js';
+import { stepMinutesFor, toSeries } from './series.js';
 import { DAY, dayStart } from './time.js';
 
 export type DayRange = { from?: string; to?: string }; // AAAA-MM-DD, ambos días incluidos
@@ -56,6 +57,7 @@ export function createMetricsService({ readings, quality }: Dataset) {
 
   const overall = compute(full)!;
   const days = byDay(readings, full);
+  const fullSeries = toSeries(readings, stepMinutesFor(full.to - full.from));
 
   return {
     // null si el rango no tiene lecturas.
@@ -63,6 +65,20 @@ export function createMetricsService({ readings, quality }: Dataset) {
     outages: (range: DayRange = {}, minDropPct = DEFAULT_MIN_DROP_PCT) => {
       const period = periodOf(range);
       return inPeriod(readings, period).length === 0 ? null : { period, minDropPct, ...outagesIn(period, minDropPct) };
+    },
+    series: (range: DayRange = {}) => {
+      if (!range.from && !range.to) return { period: full, ...fullSeries };
+      const period = periodOf(range);
+      const own = inPeriod(readings, period);
+      return own.length === 0 ? null : { period, ...toSeries(own, stepMinutesFor(period.to - period.from)) };
+    },
+    // Promedio y extremos de las lecturas que cumplen el filtro; null si ninguna lo cumple.
+    stats: (range: DayRange, filter: TimeFilter) => {
+      const period = periodOf(range);
+      const summary = summarize(inTimeFilter(inPeriod(readings, period), filter), period);
+      if (!summary) return null;
+      const { avg, max, min, readings: count } = summary;
+      return { avg, max, min, readings: count };
     },
     days: () => days,
     compare: (dayA: string, dayB: string) => compareDays(readings, dayA, dayB),

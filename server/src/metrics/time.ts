@@ -11,7 +11,8 @@ const local = (t: number) => new Date(t + OFFSET);
 
 export const localDay = (t: number) => local(t).toISOString().slice(0, 10);
 export const localHour = (t: number) => local(t).getUTCHours();
-export const weekdayOf = (t: number) => WEEKDAYS[local(t).getUTCDay()];
+export const weekdayIndex = (t: number) => local(t).getUTCDay(); // 0 = domingo
+export const weekdayOf = (t: number) => WEEKDAYS[weekdayIndex(t)];
 
 // Ejemplo: 2026-02-10T15:25:00-05:00
 export const toLocalIso = (t: number) => `${local(t).toISOString().slice(0, 19)}-05:00`;
