@@ -3,18 +3,9 @@
 Un solo proyecto con dos partes: una web estática en React y un API en Express. En local, `npm start` sirve ambas desde un proceso; en Vercel, la web va como archivos estáticos y el API como una función.
 
 ## Flujo de información
-```mermaid
-flowchart LR
-    csv["201 CSV"] -->|al arrancar| datos["Lectura y limpieza"]
-    datos --> mem[("Lecturas en memoria")]
-    mem --> met["Métricas y reglas"]
-    met --> api["API Express"]
-    api --> web["Tablero React"]
-    web -->|pregunta| chat["Chat"]
-    chat <-->|pregunta, herramienta y resultado| gem["Gemini"]
-    chat -->|ejecuta herramienta| met
-    chat -->|respuesta y consultas usadas| web
-```
+![Flujo de datos](diagramas/02-flujo-datos.png)
+
+![Arquitectura](diagramas/01-arquitectura.png)
 
 1. **Al arrancar**, el servidor lee los CSV, quita duplicados, ordena las lecturas y detecta huecos.
 2. **El tablero** pide métricas al API, que las calcula con las reglas de [01-requisitos.md](01-requisitos.md).
