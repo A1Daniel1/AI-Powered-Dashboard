@@ -92,7 +92,7 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 
 ## Herramientas de IA que usé
 - **En el producto: Gemini.** Entiende la pregunta en español, elige la herramienta y redacta la respuesta. Lo elegí por ser rápido y barato; no calcula cifras ni ve los CSV completos, solo resultados resumidos.
-- **Para construir: [asistente de código].** [Para qué lo usé y por qué.]
+- **Para construir: Claude Code.** Lo usé para construir y probar por fases: primero el plan, después el código y las pruebas de cada fase, y yo revisaba cada paso antes de seguir. Me dejó avanzar rápido sin perder control de las reglas ni de las cifras.
 - **Cómo lo controlé:** plan antes de código, revisión de cada cambio y 90 pruebas automáticas, incluidas las cifras del caso.
 - **Lo que no delegué:** la regla de caídas, la separación del cierre nocturno y la revisión de las cifras contra los datos.
 
