@@ -1,0 +1,77 @@
+# Arquitectura
+
+Un solo servicio: Express entrega el API y la web compilada. Es lo más simple de construir, probar y desplegar para este alcance.
+
+## Flujo de información
+```mermaid
+flowchart LR
+    csv["201 CSV"] -->|al arrancar| datos["Lectura y limpieza"]
+    datos --> mem[("Lecturas en memoria")]
+    mem --> met["Métricas y reglas"]
+    met --> api["API Express"]
+    api --> web["Tablero React"]
+    web -->|pregunta| chat["Chat"]
+    chat <-->|pregunta, herramienta y resultado| gem["Gemini"]
+    chat -->|ejecuta herramienta| met
+    chat -->|respuesta y consultas usadas| web
+```
+
+1. **Al arrancar**, el servidor lee los CSV, quita duplicados, ordena las lecturas y detecta huecos.
+2. **El tablero** pide métricas al API, que las calcula con las reglas de [01-requisitos.md](01-requisitos.md).
+3. **El chat** envía la pregunta a Gemini, que elige una herramienta. El servidor valida los parámetros, la ejecuta y le devuelve el resultado para redactar la respuesta.
+
+El tablero y el chat usan **las mismas funciones**, así que no pueden dar cifras distintas para la misma consulta.
+
+## Componentes
+| Parte | Tecnología | Responsabilidad |
+|---|---|---|
+| Web | React, Vite y TypeScript | Mostrar gráficos, filtros y chat. No calcula métricas |
+| API | Express y TypeScript | Validar entradas con zod, responder y manejar errores |
+| Datos | Módulo propio | Leer y limpiar los CSV |
+| Métricas | Funciones puras | Única fuente de las cifras y reglas |
+| Chat | Gemini detrás de una interfaz | Elegir herramientas y redactar |
+
+## Datos en memoria, sin base de datos
+- Son 67.141 lecturas históricas y de solo lectura: caben en memoria y se cargan al arrancar.
+- No hay escrituras, usuarios ni historial que guardar.
+- Una base agregaría servicio, credenciales y migraciones sin resolver un problema actual.
+
+**Costo:** cada instancia tiene su copia, y cambiar los datos exige volver a desplegar. Con datos en vivo o meses de historia, pasaríamos a una base de series de tiempo.
+
+## Gemini y las herramientas
+Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El modelo se elige por variable de entorno. En las pruebas se usa uno simulado, sin red.
+
+| Herramienta | Qué devuelve |
+|---|---|
+| `resumen_datos` | Rango, promedio, máximo, mínimo y calidad |
+| `resumen_por_dia` | Promedio, máximo y mínimo de cada día |
+| `extremo` | Momento más alto o más bajo de un rango |
+| `caidas` | Caídas y, aparte, cierres nocturnos |
+| `estadistica` | Promedio, máximo y mínimo por rango, días y horas |
+| `comparar` | Diferencia entre dos rangos |
+| `patron_horario` | Promedio por hora del día |
+| `huecos` | Periodos sin datos |
+| `estado_final` | Situación en la última lectura |
+
+**Controles**
+- Solo existen estas herramientas y todas son de lectura. El modelo no escribe SQL ni código.
+- El servidor valida fechas y parámetros, y limita las consultas por pregunta.
+- A Gemini solo llegan la pregunta, las instrucciones y resultados resumidos; nunca los CSV completos.
+- `GEMINI_API_KEY` vive en el servidor. Si Gemini falla, el chat lo avisa y el tablero sigue funcionando.
+
+**Por qué no SQL generado por el modelo:** es más flexible, pero una consulta mal escrita puede dar una cifra equivocada que parece correcta. A cambio, algunas preguntas muy abiertas quedarán sin respuesta.
+
+## API prevista
+| Ruta | Uso |
+|---|---|
+| `GET /health` | Chequeo de salud (ya existe) |
+| `GET /api/overview` | Indicadores y calidad |
+| `GET /api/series` | Serie por rango, con el detalle adecuado |
+| `GET /api/incidents` | Caídas y cierres nocturnos |
+| `GET /api/days` y `GET /api/pattern` | Resumen por día y por hora |
+| `POST /api/chat` | Pregunta al chatbot |
+
+## Despliegue en Railway
+- Railway construye el `Dockerfile` con la web, el server y los CSV, y revisa `/health`.
+- `GEMINI_API_KEY` se configura como variable; Railway asigna `PORT`.
+- Un proceso que permanece encendido encaja con los datos en memoria: se cargan una vez, no en cada arranque de una función.
