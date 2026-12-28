@@ -128,10 +128,10 @@ describe('herramientas', () => {
     expect(toolbox.run('comparar_dias', { dia_a: '2026-02-09', dia_b: '2026-02-10' })).toMatchObject({ diferencia_pct: 4.5 });
   });
 
-  it('estadistica filtra por día de la semana y franja', () => {
-    const result = toolbox.run('estadistica', { dias_semana: [2], hora_desde: 12, hora_hasta: 13 }) as { maximo: { momento: string }; lecturas: number };
+  it('estadistica de 12 a 14 usa dos horas, sin incluir la que empieza a las 14', () => {
+    const result = toolbox.run('estadistica', { dias_semana: [2], hora_desde: 12, hora_hasta: 14 }) as { maximo: { momento: string }; lecturas: number };
     expect(result.maximo.momento).toMatch(/^martes .* 1[23]:/);
-    expect(result.lecturas).toBeLessThanOrEqual(2 * 2 * 360);
+    expect(result.lecturas).toBe(2 * 2 * 360); // dos martes, dos horas, una lectura cada 10 segundos
   });
 
   it.each([

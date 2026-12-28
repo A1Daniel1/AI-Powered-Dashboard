@@ -66,17 +66,24 @@ export function createToolbox(service: MetricsService): Toolbox {
           .strictObject({
             ...range,
             dias_semana: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional().describe('0 = domingo ... 6 = sábado'),
-            hora_desde: hour.optional().describe('Primera hora, 0 a 23'),
-            hora_hasta: hour.optional().describe('Última hora incluida, 0 a 23'),
+            hora_desde: hour.optional().describe('Hora en que empieza la franja, 0 a 23'),
+            hora_hasta: z.number().int().min(1).max(24).optional().describe('Hora en que termina la franja, 1 a 24. De 12 a 2 de la tarde: hora_desde 12 y hora_hasta 14'),
           })
           .refine(ordered, orderedError)
-          .refine(({ hora_desde = 0, hora_hasta = 23 }) => hora_desde <= hora_hasta, { path: ['hora_desde'], message: 'no puede ser posterior a hora_hasta' }),
-        (args) => {
+          .refine(({ hora_desde = 0, hora_hasta = 24 }) => hora_desde < hora_hasta, { path: ['hora_desde'], message: 'debe ser anterior a hora_hasta' }),
+        ({ hora_desde = 0, hora_hasta = 24, ...args }) => {
           const stats = service.stats(
             { from: args.desde, to: args.hasta },
-            { weekdays: args.dias_semana, fromHour: args.hora_desde, toHour: args.hora_hasta },
+            { weekdays: args.dias_semana, fromHour: hora_desde, toHour: hora_hasta - 1 },
           );
-          return stats ? { promedio: stats.avg, maximo: extreme(stats.max), minimo: extreme(stats.min), lecturas: stats.readings } : NO_DATA;
+          if (!stats) return NO_DATA;
+          return {
+            franja: `${hora_desde}:00 a ${hora_hasta}:00`,
+            promedio: stats.avg,
+            maximo: extreme(stats.max),
+            minimo: extreme(stats.min),
+            lecturas: stats.readings,
+          };
         },
       ),
       caidas: tool(

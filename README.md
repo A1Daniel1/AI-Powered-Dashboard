@@ -4,7 +4,7 @@
 
 Tablero de la disponibilidad histórica de tiendas de Rappi, con un chatbot que responde en español preguntas sobre los mismos datos.
 
-> **Estado:** el tablero y el chatbot están construidos. Falta medir el chatbot con el Gemini real.
+> **Estado:** el tablero y el chatbot están desplegados y funcionando.
 
 ## Problema
 Un monitor sintético registra cada 10 segundos cuántas tiendas están visibles en la app. La historia viene en 201 CSV sueltos, así que nadie ve a simple vista cuándo hubo caídas ni las distingue del cierre de cada noche. El equipo de operaciones necesita saber qué pasó, cuándo y qué tan grave fue, sin abrir archivos ni escribir consultas.
@@ -99,8 +99,8 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 ## Métricas
 | Métrica | Valor |
 |---|---|
-| Exactitud del chatbot en las 5 preguntas de `npm run eval` | Pendiente |
-| Latencia por pregunta | Pendiente |
+| Exactitud del chatbot en las 5 preguntas de `npm run eval` | 5 de 5 (en la primera medición, 4 de 5: se corrigieron las instrucciones) |
+| Latencia por pregunta, medida en producción | 2,5 s en promedio, 5,4 s la más lenta |
 
 ## Límites y próximos pasos
 **Límites**
@@ -110,7 +110,7 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 - Falta confirmar con Rappi qué cuenta exactamente el valor; se muestra tal como viene.
 
 **Próximos pasos**
-1. Medir la exactitud y la latencia del chatbot, y ampliar las preguntas de evaluación.
+1. Ampliar las preguntas de evaluación: 5 casos muestran que funciona, pero no bastan para afirmar qué tan seguido acierta.
 2. Revisar con operaciones las 3 caídas y si las 11 p. m. es un cierre programado.
 3. Procesar cada archivo del monitor al llegar y guardarlo en una base de series de tiempo.
 4. Enviar alertas cuando empiece una caída fuera del patrón nocturno.
