@@ -5,7 +5,7 @@ Construye, visualiza y conversa con datos usando agentes de AI
 Dashboard de disponibilidad de tiendas con un chatbot que responde preguntas sobre los datos. Por ahora contiene la base del proyecto: el tablero y el chat se agregan en los siguientes pasos.
 
 ## Requisitos
-Node 22.12 o superior.
+Node 24.
 
 ## Instalar y correr
 ```bash
