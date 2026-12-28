@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 // Funciona igual desde src/ (desarrollo) y dist/ (producción): ambas cuelgan de server/.
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
+export const DATA_DIR = path.join(ROOT, 'server', 'data', 'caso');
 
 dotenv.config({ path: path.join(ROOT, '.env'), quiet: true });
 

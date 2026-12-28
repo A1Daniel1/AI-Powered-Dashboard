@@ -20,6 +20,8 @@ flowchart LR
 2. **El tablero** pide métricas al API, que las calcula con las reglas de [01-requisitos.md](01-requisitos.md).
 3. **El chat** envía la pregunta a Gemini, que elige una herramienta. El servidor valida los parámetros, la ejecuta y le devuelve el resultado para redactar la respuesta.
 
+Las métricas generales se calculan una vez al arrancar y quedan en memoria.
+
 El tablero y el chat usan **las mismas funciones**, así que no pueden dar cifras distintas para la misma consulta.
 
 ## Componentes
@@ -61,15 +63,17 @@ Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El
 
 **Por qué no SQL generado por el modelo:** es más flexible, pero una consulta mal escrita puede dar una cifra equivocada que parece correcta. A cambio, algunas preguntas muy abiertas quedarán sin respuesta.
 
-## API prevista
+## API
 | Ruta | Uso |
 |---|---|
 | `GET /health` | Chequeo de salud (ya existe) |
-| `GET /api/overview` | Indicadores y calidad |
-| `GET /api/series` | Serie por rango, con el detalle adecuado |
-| `GET /api/incidents` | Caídas y cierres nocturnos |
-| `GET /api/days` y `GET /api/pattern` | Resumen por día y por hora |
-| `POST /api/chat` | Pregunta al chatbot |
+| `GET /api/metrics` | Indicadores, promedio por hora y calidad. Acepta `from` y `to` |
+| `GET /api/outages` | Caídas y, aparte, cierres nocturnos. Acepta `from`, `to` y `minDrop` (5 a 90) |
+| `GET /api/days` | Resumen por día. Con `compare=fecha,fecha` compara dos días |
+| `GET /api/series` | Serie de tiempo para el gráfico (pendiente) |
+| `POST /api/chat` | Pregunta al chatbot (pendiente) |
+
+Las fechas van como `AAAA-MM-DD`, en hora de Colombia. Un parámetro inválido o desconocido responde 400 y un rango sin datos, 404.
 
 ## Despliegue en Railway
 - Railway construye el `Dockerfile` con la web, el server y los CSV, y revisa `/health`.

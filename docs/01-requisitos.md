@@ -27,13 +27,15 @@ El equipo de **operaciones de Rappi**, que necesita saber qué pasó, cuándo y 
    - está más de **15 %** por debajo de la mediana de los 30 minutos previos;
    - está más de 9 % (60 % del umbral) por debajo de la mediana de los 3 minutos previos. Así se descarta la bajada gradual de la noche.
 2. **Fin de la caída.** Termina cuando el valor vuelve cerca del nivel previo o sube de golpe y recupera al menos la mitad de lo perdido. Dos caídas separadas por 3 minutos o menos son la misma.
-3. **Porcentaje y severidad.** El porcentaje compara el punto más bajo con el nivel de los 3 minutos previos. Es crítica desde 40 %, alta desde 25 % y media desde 15 %.
+3. **Porcentaje y severidad.** El porcentaje compara el punto más bajo con el nivel de los 3 minutos previos. Es crítica desde 40 %, alta desde 25 % y media desde 15 %. Cada caída pertenece al día en que empieza.
 4. **Mínimo para contar.** Una caída cuenta solo si su **porcentaje reportado también llega al 15 %**. Hace falta esta regla porque la caída se detecta contra los 30 minutos previos, pero se reporta contra los últimos 3.
    - **Ejemplo que queda fuera:** lunes 9 de febrero, 8:40 p. m., 1 minuto. El promedio estuvo 15,04 % por debajo de la mediana de 30 minutos, pero el valor ya venía bajando: contra los 3 minutos previos la caída fue de **13,8 %**. No cuenta.
+   - Al pedir un mínimo mayor (por ejemplo, 50 %) la detección sigue en 15 % y solo se filtra el porcentaje reportado. Al pedir uno menor, bajan los dos.
 5. **Cierre nocturno.** Cerca de las **11 p. m.** el valor cae de golpe todas las noches. Es el patrón diario, **no una falla**: se muestra aparte y no suma en el total de caídas. Regla: empieza a la misma hora (±60 min) en al menos 3 días y en el 40 % de los días con datos.
 6. **Hueco.** Más de 60 segundos sin lecturas es falta de datos, no una caída. No se rellena, y después de un hueco mayor a 5 minutos la referencia empieza de cero.
 7. **Duplicados.** Los archivos idénticos y las lecturas repetidas cuentan una sola vez.
-8. **Hora.** Todo se calcula y se muestra en hora de Colombia (UTC-5).
+8. **Disponibilidad.** Es la cantidad de tiendas visibles, no un porcentaje. Al comparar dos días se usan solo los minutos que ambos tienen.
+9. **Hora.** Todo se calcula y se muestra en hora de Colombia (UTC-5).
 
 ## Criterios de éxito
 - Con el umbral de 15 %, los datos entregados dan **3 caídas y 10 cierres nocturnos**:

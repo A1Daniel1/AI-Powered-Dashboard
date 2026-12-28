@@ -4,24 +4,29 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { createApp } from '../src/app.js';
 import { errorHandler, HttpError } from '../src/http/errors.js';
+import { createMetricsService } from '../src/metrics/service.js';
+import { buildDataset } from '../src/data/dataset.js';
+import { csv } from './helpers.js';
+
+const testApp = () => createApp(createMetricsService(buildDataset([{ name: 'a.csv', content: csv({ '06:11:00': 1 }) }])));
 
 afterEach(() => vi.restoreAllMocks());
 
 describe('app', () => {
   it('GET /health responde ok', async () => {
-    const res = await request(createApp()).get('/health');
+    const res = await request(testApp()).get('/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
   });
 
   it('responde 404 en JSON si la ruta del API no existe', async () => {
-    const res = await request(createApp()).get('/api/no-existe');
+    const res = await request(testApp()).get('/api/no-existe');
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('not_found');
   });
 
   it('responde 400 si el cuerpo no es JSON válido', async () => {
-    const res = await request(createApp()).post('/api/x').type('json').send('{mal');
+    const res = await request(testApp()).post('/api/x').type('json').send('{mal');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('invalid_json');
   });

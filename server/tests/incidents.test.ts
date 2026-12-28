@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { detectIncidents, type Reading } from '../src/metrics/incidents.js';
-
-const MINUTE = 60_000;
-const at = (local: string) => Date.parse(`${local}:00-05:00`);
-
-// Una entrada por minuto; si trae varios valores, se reparten dentro de ese minuto.
-const series = (startLocal: string, minutes: (number | number[])[]): Reading[] =>
-  minutes.flatMap((values, i) =>
-    [values].flat().map((v, j) => ({ t: at(startLocal) + i * MINUTE + j * 10_000, v })),
-  );
-const flat = (value: number, minutes: number) => Array<number>(minutes).fill(value);
+import { detectIncidents } from '../src/metrics/incidents.js';
+import { at, flat, series } from './helpers.js';
 
 describe('detectIncidents', () => {
   it('detecta una caída con inicio, duración, porcentaje y severidad', () => {
@@ -51,6 +42,21 @@ describe('detectIncidents', () => {
     it('cuenta la caída cuyo porcentaje reportado es exactamente el umbral', () => {
       const exact = series('2026-02-09T20:10', [...flat(1050, 27), ...flat(1000, 3), 850, ...flat(1000, 5)]);
       expect(detectIncidents(exact)).toMatchObject([{ dropPct: 15 }]);
+    });
+  });
+
+  describe('une los tramos de una misma caída', () => {
+    const twoStretches = (recovered: number) =>
+      series('2026-02-10T15:00', [...flat(1000, 30), ...flat(600, 5), ...flat(1000, recovered), ...flat(300, 5), ...flat(1000, 40)]);
+
+    it('si los separan 3 minutos, es una sola caída con el punto más bajo de ambos', () => {
+      expect(detectIncidents(twoStretches(3))).toMatchObject([
+        { start: at('2026-02-10T15:30'), end: at('2026-02-10T15:43'), minutes: 13, min: 300, dropPct: 70 },
+      ]);
+    });
+
+    it('si los separan 4 minutos, son dos caídas', () => {
+      expect(detectIncidents(twoStretches(4))).toMatchObject([{ dropPct: 40 }, { dropPct: 70 }]);
     });
   });
 

@@ -1,8 +1,9 @@
 // Detección de caídas. Las reglas están explicadas en docs/01-requisitos.md.
 
-const MINUTE = 60_000;
+import { toMinutes, type Minute, type Reading } from './minutes.js';
+import { localDay, MINUTE } from './time.js';
+
 const DAY_MINUTES = 1440;
-const COLOMBIA_OFFSET = -5 * 60 * MINUTE; // UTC-5 todo el año
 
 const WINDOW_MINUTES = 30;
 const MIN_WINDOW_MINUTES = 10; // referencia mínima para poder evaluar
@@ -13,7 +14,6 @@ const RECURRING_TOLERANCE_MINUTES = 60;
 
 export const DEFAULT_MIN_DROP_PCT = 15;
 
-export type Reading = { t: number; v: number }; // t en milisegundos UTC
 export type Severity = 'critica' | 'alta' | 'media';
 export type IncidentKind = 'caida' | 'cierre_nocturno';
 
@@ -29,7 +29,6 @@ export type Incident = {
 };
 
 type Drop = Pick<Incident, 'start' | 'end' | 'level' | 'min'>;
-type Minute = { t: number; avg: number; min: number };
 
 // Espera las lecturas ordenadas por tiempo y sin repetidas.
 export function detectIncidents(readings: Reading[], minDropPct = DEFAULT_MIN_DROP_PCT): Incident[] {
@@ -106,7 +105,7 @@ function mergeNear(drops: Drop[]): Drop[] {
 
 function describe(drop: Drop): Omit<Incident, 'kind'> {
   const dropPct = Number((((drop.level - drop.min) / drop.level) * 100).toFixed(1));
-  return { ...drop, minutes: (drop.end - drop.start) / MINUTE, dropPct, severity: severityOf(dropPct) };
+  return { ...drop, level: Math.round(drop.level), minutes: (drop.end - drop.start) / MINUTE, dropPct, severity: severityOf(dropPct) };
 }
 
 function severityOf(dropPct: number): Severity {
@@ -124,29 +123,6 @@ function sameTimeOfDay(a: number, b: number): boolean {
   const diff = Math.abs((a - b) / MINUTE) % DAY_MINUTES;
   return Math.min(diff, DAY_MINUTES - diff) <= RECURRING_TOLERANCE_MINUTES;
 }
-
-function toMinutes(readings: Reading[]): Minute[] {
-  const minutes: Minute[] = [];
-  let sum = 0;
-  let count = 0;
-  for (const { t, v } of readings) {
-    const start = Math.floor(t / MINUTE) * MINUTE;
-    let current = minutes.at(-1);
-    if (current?.t !== start) {
-      current = { t: start, avg: v, min: v };
-      minutes.push(current);
-      sum = 0;
-      count = 0;
-    }
-    sum += v;
-    count += 1;
-    current.avg = sum / count;
-    current.min = Math.min(current.min, v);
-  }
-  return minutes;
-}
-
-const localDay = (t: number) => new Date(t + COLOMBIA_OFFSET).toISOString().slice(0, 10);
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);

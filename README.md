@@ -31,5 +31,6 @@ La web queda en http://localhost:5173 y el API en http://localhost:3000.
 Railway construye el `Dockerfile` y usa `GET /health` como chequeo de salud, según `railway.json`. El puerto lo asigna Railway con `PORT`.
 
 ## Estructura
-- `server/`: API con Express y TypeScript. `GET /health` indica si está arriba. Los errores responden `{ "error": { "code", "message" } }`.
+- `server/`: API con Express y TypeScript. `GET /health` indica si está arriba; las demás rutas están en [docs/02-arquitectura.md](docs/02-arquitectura.md). Los errores responden `{ "error": { "code", "message" } }`.
+- `server/data/caso/`: los 201 CSV del caso, sin modificar.
 - `web/`: interfaz con React y Vite.
