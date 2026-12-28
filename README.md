@@ -24,13 +24,17 @@ La web queda en http://localhost:5173 y el API en http://localhost:3000.
 | `npm test` | Pruebas del server |
 | `npm start` | Sirve el API y la web compilada en un solo puerto (requiere `npm run build`) |
 
-## Despliegue en Railway
-1. Crea un proyecto en Railway desde este repositorio.
-2. Agrega la variable `GEMINI_API_KEY` (por ahora es opcional).
+## Despliegue en Vercel
+`vercel.json` define todo: Vercel publica la web compilada y ejecuta el API como una función (`api/index.ts`), con los CSV incluidos.
 
-Railway construye el `Dockerfile` y usa `GET /health` como chequeo de salud, según `railway.json`. El puerto lo asigna Railway con `PORT`.
+```bash
+vercel          # versión de prueba
+vercel --prod   # producción
+```
+La variable `GEMINI_API_KEY` se agrega en el proyecto de Vercel (por ahora es opcional).
 
 ## Estructura
 - `server/`: API con Express y TypeScript. `GET /health` indica si está arriba; las demás rutas están en [docs/02-arquitectura.md](docs/02-arquitectura.md). Los errores responden `{ "error": { "code", "message" } }`.
+- `api/`: entrada del API en Vercel; reutiliza `server/`.
 - `server/data/caso/`: los 201 CSV del caso, sin modificar.
 - `web/`: interfaz con React y Vite.

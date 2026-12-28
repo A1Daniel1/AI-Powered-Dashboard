@@ -1,6 +1,6 @@
 # Arquitectura
 
-Un solo servicio: Express entrega el API y la web compilada. Es lo más simple de construir, probar y desplegar para este alcance.
+Un solo proyecto con dos partes: una web estática en React y un API en Express. En local, `npm start` sirve ambas desde un proceso; en Vercel, la web va como archivos estáticos y el API como una función.
 
 ## Flujo de información
 ```mermaid
@@ -38,7 +38,7 @@ El tablero y el chat usan **las mismas funciones**, así que no pueden dar cifra
 - No hay escrituras, usuarios ni historial que guardar.
 - Una base agregaría servicio, credenciales y migraciones sin resolver un problema actual.
 
-**Costo:** cada instancia tiene su copia, y cambiar los datos exige volver a desplegar. Con datos en vivo o meses de historia, pasaríamos a una base de series de tiempo.
+**Costo:** cada instancia carga su propia copia al iniciar (cerca de 1 segundo en local), y cambiar los datos exige volver a desplegar. Con datos en vivo o meses de historia, pasaríamos a una base de series de tiempo.
 
 ## Gemini y las herramientas
 Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El modelo se elige por variable de entorno. En las pruebas se usa uno simulado, sin red.
@@ -75,7 +75,8 @@ Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El
 
 Las fechas van como `AAAA-MM-DD`, en hora de Colombia. Un parámetro inválido o desconocido responde 400 y un rango sin datos, 404.
 
-## Despliegue en Railway
-- Railway construye el `Dockerfile` con la web, el server y los CSV, y revisa `/health`.
-- `GEMINI_API_KEY` se configura como variable; Railway asigna `PORT`.
-- Un proceso que permanece encendido encaja con los datos en memoria: se cargan una vez, no en cada arranque de una función.
+## Despliegue en Vercel
+- `vercel.json` compila la web y publica `web/dist`. `/health` y `/api/*` van a la función `api/index.ts`, que usa la misma app de Express y lleva los CSV incluidos.
+- Los datos se cargan una vez por instancia y se reutilizan entre solicitudes. La primera solicitud después de un rato sin uso tarda más.
+- La función no guarda estado: el historial del chat vivirá en el navegador.
+- `GEMINI_API_KEY` se configura como variable del proyecto.
