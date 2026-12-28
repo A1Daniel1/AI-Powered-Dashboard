@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { evalCases, unsupportedFigures } from '../eval/cases.js';
+import { evalCases, unsupportedFigures, wrongWeekdays } from '../eval/cases.js';
 import { createApp } from '../src/app.js';
 import { withRetry } from '../src/chat/gemini.js';
 import { rateLimited, type ChatModel, type ModelRequest } from '../src/chat/model.js';
@@ -174,6 +174,11 @@ describe('casos de evaluación', () => {
     const results = [service.compare('2026-02-09', '2026-02-10')];
     expect(unsupportedFigures('El 10 tuvo 3.202.499 y el 9 tuvo 3.064.022, un 4,5 % más.', results)).toEqual([]);
     expect(unsupportedFigures('El 9 tuvo 3.064.422.', results)).toEqual(['3.064.422']);
+  });
+
+  it('detecta un día de la semana errado', () => {
+    expect(wrongWeekdays('El sábado 7 de febrero y el martes 10 de febrero.')).toEqual([]);
+    expect(wrongWeekdays('No hubo caídas el viernes 7 de febrero.')).toEqual(['viernes 7 de febrero']);
   });
 
   it('aprueban respuestas correctas y reprueban las equivocadas', () => {

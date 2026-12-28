@@ -5,7 +5,7 @@ import { createToolbox } from '../src/chat/tools.js';
 import { config, DATA_DIR } from '../src/config.js';
 import { loadDataset } from '../src/data/load.js';
 import { createMetricsService } from '../src/metrics/service.js';
-import { evalCases, unsupportedFigures, type Answer } from './cases.js';
+import { evalCases, unsupportedFigures, wrongWeekdays, type Answer } from './cases.js';
 
 // Mide el chatbot con el Gemini real: npm run eval
 const PAUSE_MS = 7_000; // el plan gratuito de Gemini permite 15 solicitudes por minuto y cada pregunta usa unas dos
@@ -49,7 +49,11 @@ for (const [i, { name, question, check }] of cases.entries()) {
       },
     });
     latencies.push(performance.now() - start);
-    failures = [...check(answer), ...unsupportedFigures(answer.text, results).map((figure) => `${figure} no salió de ninguna herramienta`)];
+    failures = [
+      ...check(answer),
+      ...unsupportedFigures(answer.text, results).map((figure) => `${figure} no salió de ninguna herramienta`),
+      ...wrongWeekdays(answer.text).map((date) => `día de la semana errado: ${date}`),
+    ];
   } catch (error) {
     failures = [`error: ${(error as Error).message}`];
   }

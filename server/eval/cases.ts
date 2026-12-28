@@ -112,6 +112,12 @@ export const unsupportedFigures = (text: string, results: unknown[]) => {
   const known = new Set(digits(JSON.stringify(results).replaceAll(',', ' , ')).match(/\d+/g));
   return (text.match(/\d{1,3}(?:[.,]\d{3})+(?!\d)/g) ?? []).filter((figure) => !known.has(digits(figure)));
 };
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+// Fechas con el día de la semana errado, como "viernes 7 de febrero" (era sábado). Los datos son de febrero de 2026.
+export const wrongWeekdays = (text: string) =>
+  [...text.matchAll(/(domingo|lunes|martes|miércoles|jueves|viernes|sábado),? (\d{1,2}) de febrero/gi)]
+    .filter(([, weekday, day]) => WEEKDAYS[new Date(Date.UTC(2026, 1, Number(day))).getUTCDay()] !== weekday.toLowerCase())
+    .map(([date]) => date);
 const hasCount = (count: number) => ({ text }: Answer) => new RegExp(`(?<!\\d)(${count}|${WORDS[count]}) caídas`, 'i').test(text);
 const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');
 // Acepta 5:07 p. m. y 17:07.

@@ -59,7 +59,7 @@ La web queda en http://localhost:5173 y el API en http://localhost:3000.
 | `npm run dev` | API y web en modo desarrollo |
 | `npm run build` | Revisa tipos y compila web y server |
 | `npm run typecheck` | Revisa tipos sin compilar |
-| `npm test` | Pruebas del server (91) |
+| `npm test` | Pruebas del server (92) |
 | `npm run eval` | Mide exactitud y latencia del chatbot con Gemini |
 | `npm start` | Sirve el API y la web compilada en un solo puerto (requiere `npm run build`) |
 
@@ -93,14 +93,14 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 ## Herramientas de IA que usé
 - **En el producto: Gemini.** Entiende la pregunta en español, elige la herramienta y redacta la respuesta. Lo elegí por ser rápido y barato; no calcula cifras ni ve los CSV completos, solo resultados resumidos.
 - **Para construir: Claude Code.** Lo usé para construir y probar por fases: primero el plan, después el código y las pruebas de cada fase, y yo revisaba cada paso antes de seguir. Me dejó avanzar rápido sin perder control de las reglas ni de las cifras.
-- **Cómo lo controlé:** plan antes de código, revisión de cada cambio y 91 pruebas automáticas, incluidas las cifras del caso.
+- **Cómo lo controlé:** plan antes de código, revisión de cada cambio y 92 pruebas automáticas, incluidas las cifras del caso.
 - **Lo que no delegué:** la regla de caídas, la separación del cierre nocturno y la revisión de las cifras contra los datos.
 
 ## Métricas
 | Métrica | Valor |
 |---|---|
-| Exactitud del chatbot en las 5 preguntas de `npm run eval` | 5 de 5 (en la primera medición, 4 de 5: se corrigieron las instrucciones) |
-| Latencia por pregunta, medida en producción | 2,5 s en promedio, 5,4 s la más lenta |
+| Exactitud del chatbot en las 12 preguntas de `npm run eval` | 11 de 12: todas las cifras fueron correctas, pero una respuesta dijo "viernes 7 de febrero" y era sábado |
+| Latencia por pregunta, medida en local | 3,5 s en promedio, 9,7 s la más lenta |
 
 ## Límites y próximos pasos
 **Límites**
@@ -110,7 +110,7 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 - Falta confirmar con Rappi qué cuenta exactamente el valor; se muestra tal como viene.
 
 **Próximos pasos**
-1. Ampliar las preguntas de evaluación: 5 casos muestran que funciona, pero no bastan para afirmar qué tan seguido acierta.
+1. Revisar cada respuesta del chat antes de mostrarla: en las mediciones, el modelo copió mal una cifra una vez y un día de la semana otra. `npm run eval` detecta ambos errores, pero el chat todavía no los bloquea.
 2. Revisar con operaciones las 3 caídas y si las 11 p. m. es un cierre programado.
 3. Procesar cada archivo del monitor al llegar y guardarlo en una base de series de tiempo.
 4. Enviar alertas cuando empiece una caída fuera del patrón nocturno.

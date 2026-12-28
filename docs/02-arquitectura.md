@@ -68,7 +68,7 @@ Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El
 Las fechas van como `AAAA-MM-DD`, en hora de Colombia. Un parámetro inválido o desconocido responde 400 y un rango sin datos, 404.
 
 ## Evaluación
-`npm run eval` hace 12 preguntas al Gemini real y reporta exactitud y latencia: cifras, comparaciones, franjas y rangos, datos que no existen, temas ajenos y un intento de cambiar las reglas. También falla si la respuesta trae una cifra de miles que ninguna herramienta devolvió. Las respuestas esperadas se calculan de los datos.
+`npm run eval` hace 12 preguntas al Gemini real y reporta exactitud y latencia: cifras, comparaciones, franjas y rangos, datos que no existen, temas ajenos y un intento de cambiar las reglas. También falla si la respuesta trae una cifra de miles que ninguna herramienta devolvió o un día de la semana errado. Las respuestas esperadas se calculan de los datos.
 
 ## Despliegue en Vercel
 - `vercel.json` compila la web y publica `web/dist`. `/health` y `/api/*` van a la función `api/index.js`, que usa la misma app de Express y lleva los CSV incluidos.
