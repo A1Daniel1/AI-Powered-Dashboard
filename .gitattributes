@@ -1,0 +1,2 @@
+# Los CSV se guardan tal como llegaron, sin cambiar los finales de línea.
+server/data/**/*.csv -text
