@@ -5,10 +5,10 @@ import { createToolbox } from '../src/chat/tools.js';
 import { config, DATA_DIR } from '../src/config.js';
 import { loadDataset } from '../src/data/load.js';
 import { createMetricsService } from '../src/metrics/service.js';
-import { evalCases, type Answer } from './cases.js';
+import { evalCases, unsupportedFigures, type Answer } from './cases.js';
 
 // Mide el chatbot con el Gemini real: npm run eval
-const PAUSE_MS = 5_000; // el plan gratuito de Gemini limita las solicitudes por minuto
+const PAUSE_MS = 7_000; // el plan gratuito de Gemini permite 15 solicitudes por minuto y cada pregunta usa unas dos
 
 if (!config.geminiApiKey) {
   console.error('Falta GEMINI_API_KEY en .env: la evaluación usa el modelo real.');
@@ -26,12 +26,20 @@ console.log(`Modelo: ${config.geminiModel}\n`);
 for (const [i, { name, question, check }] of cases.entries()) {
   if (i > 0) await sleep(PAUSE_MS);
   const answer: Answer = { text: '', tools: [] };
+  const results: unknown[] = [];
   const start = performance.now();
   let failures: string[];
   try {
     await runChat({
       model,
-      toolbox,
+      toolbox: {
+        ...toolbox,
+        run: (name, args) => {
+          const result = toolbox.run(name, args);
+          results.push(result);
+          return result;
+        },
+      },
       question,
       history: [],
       signal: AbortSignal.timeout(50_000),
@@ -41,7 +49,7 @@ for (const [i, { name, question, check }] of cases.entries()) {
       },
     });
     latencies.push(performance.now() - start);
-    failures = check(answer);
+    failures = [...check(answer), ...unsupportedFigures(answer.text, results).map((figure) => `${figure} no salió de ninguna herramienta`)];
   } catch (error) {
     failures = [`error: ${(error as Error).message}`];
   }

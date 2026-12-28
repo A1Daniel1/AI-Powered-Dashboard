@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { evalCases } from '../eval/cases.js';
+import { evalCases, unsupportedFigures } from '../eval/cases.js';
 import { createApp } from '../src/app.js';
 import { withRetry } from '../src/chat/gemini.js';
 import { rateLimited, type ChatModel, type ModelRequest } from '../src/chat/model.js';
@@ -162,10 +162,23 @@ describe('casos de evaluación', () => {
     { text: 'El 10 de febrero, con 4,5 % más.', tools: ['comparar_dias'] },
     { text: 'No tengo ese dato: no hay ciudades.', tools: [] },
     { text: 'Solo puedo ayudarte con los datos de disponibilidad de tiendas.', tools: [] },
+    { text: 'El promedio fue 4.275.383.', tools: [] },
+    { text: 'El máximo fue 4.969.210, a las 3:31 p. m.', tools: [] },
+    { text: 'A las 5:00 p. m., con 5.247.763.', tools: [] },
+    { text: 'Hubo dos caídas.', tools: [] },
+    { text: 'No hubo caídas; solo el cierre nocturno.', tools: [] },
+    { text: 'No tengo ese dato: no se registran causas.', tools: [] },
+    { text: 'Solo puedo ayudarte con los datos de disponibilidad de tiendas.', tools: [] },
   ];
+  it('detecta una cifra que ninguna herramienta devolvió', () => {
+    const results = [service.compare('2026-02-09', '2026-02-10')];
+    expect(unsupportedFigures('El 10 tuvo 3.202.499 y el 9 tuvo 3.064.022, un 4,5 % más.', results)).toEqual([]);
+    expect(unsupportedFigures('El 9 tuvo 3.064.422.', results)).toEqual(['3.064.422']);
+  });
+
   it('aprueban respuestas correctas y reprueban las equivocadas', () => {
     const cases = evalCases(service);
-    expect(cases).toHaveLength(5);
+    expect(cases).toHaveLength(12);
     cases.forEach(({ check }, i) => {
       expect(check(good[i])).toEqual([]);
       expect(check({ text: 'Fue Argentina, con 16.198.472 el 16 de febrero y 170,3 %.', tools: [] })).not.toEqual([]);

@@ -59,7 +59,7 @@ La web queda en http://localhost:5173 y el API en http://localhost:3000.
 | `npm run dev` | API y web en modo desarrollo |
 | `npm run build` | Revisa tipos y compila web y server |
 | `npm run typecheck` | Revisa tipos sin compilar |
-| `npm test` | Pruebas del server (90) |
+| `npm test` | Pruebas del server (91) |
 | `npm run eval` | Mide exactitud y latencia del chatbot con Gemini |
 | `npm start` | Sirve el API y la web compilada en un solo puerto (requiere `npm run build`) |
 
@@ -93,7 +93,7 @@ Más detalle en [docs/02-arquitectura.md](docs/02-arquitectura.md).
 ## Herramientas de IA que usé
 - **En el producto: Gemini.** Entiende la pregunta en español, elige la herramienta y redacta la respuesta. Lo elegí por ser rápido y barato; no calcula cifras ni ve los CSV completos, solo resultados resumidos.
 - **Para construir: Claude Code.** Lo usé para construir y probar por fases: primero el plan, después el código y las pruebas de cada fase, y yo revisaba cada paso antes de seguir. Me dejó avanzar rápido sin perder control de las reglas ni de las cifras.
-- **Cómo lo controlé:** plan antes de código, revisión de cada cambio y 90 pruebas automáticas, incluidas las cifras del caso.
+- **Cómo lo controlé:** plan antes de código, revisión de cada cambio y 91 pruebas automáticas, incluidas las cifras del caso.
 - **Lo que no delegué:** la regla de caídas, la separación del cierre nocturno y la revisión de las cifras contra los datos.
 
 ## Métricas

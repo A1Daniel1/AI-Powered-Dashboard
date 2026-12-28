@@ -1,18 +1,21 @@
 :root {
   color-scheme: light;
-  --brand: #d9340f;
+  --brand: #ff441f;
+  --brand-strong: #d9340f; /* fondo de texto blanco: el coral claro no da contraste suficiente */
+  --brand-dark: #c2330f;
   --brand-soft: #fff0ec;
   --text: #1c1c1e;
   --muted: #61656d;
-  --border: #e3e4e8;
+  --border: #ebecef;
   --grid: #eeeff2;
-  --background: #f6f6f8;
+  --background: #f4f5f7;
   --surface: #fff;
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
+  --series-1: #ff441f;
+  --series-2: #1c1c1e;
   --outage: #c8102e;
   --closure: #8a8f99;
-  --header-height: 57px;
+  --header-height: 64px;
+  --font-display: Poppins, Inter, system-ui, sans-serif;
 }
 
 * {
@@ -21,11 +24,11 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--text);
-  background: var(--background);
+  background: var(--surface);
 }
 
 h1,
@@ -36,12 +39,31 @@ ul {
   padding: 0;
 }
 
+h1,
+h2,
+.tile strong {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 h1 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 h2 {
-  font-size: 1rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.prototype {
+  padding: 0.25rem 0.75rem;
+  color: var(--brand-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--brand-soft);
+  border-radius: 999px;
 }
 
 button,
@@ -124,10 +146,10 @@ button:disabled {
   display: grid;
   gap: 0.5rem;
   min-width: 0;
-  padding: 1rem;
+  padding: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 20px;
 }
 
 .chips {
@@ -140,20 +162,23 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.375rem 0.75rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background: var(--background);
+  border: 0;
   border-radius: 999px;
+  transition: background-color 0.15s;
 }
 
 .chips button:hover {
-  border-color: var(--muted);
+  color: var(--brand-dark);
+  background: var(--brand-soft);
 }
 
 .chips button[aria-pressed='true'] {
   color: #fff;
-  background: var(--text);
-  border-color: var(--text);
+  background: var(--brand-strong);
 }
 
 .dot {
@@ -176,7 +201,8 @@ button:disabled {
 }
 
 .tile strong {
-  font-size: 1.625rem;
+  font-size: 1.75rem;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -285,10 +311,15 @@ td:last-child {
 select,
 .chat input {
   min-width: 0;
-  padding: 0.5rem 0.75rem;
+  padding: 0.5rem 1rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 999px;
+}
+
+select {
+  font-weight: 500;
+  background: var(--background);
 }
 
 .chat {
@@ -318,13 +349,16 @@ select,
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   background: var(--background);
-  border-radius: 12px;
+  border-radius: 20px;
+  border-bottom-left-radius: 6px;
 }
 
 .message.user {
   align-self: flex-end;
   color: #fff;
-  background: var(--brand);
+  background: var(--brand-strong);
+  border-radius: 20px;
+  border-bottom-right-radius: 6px;
 }
 
 .message.failed {
@@ -339,11 +373,19 @@ select,
 }
 
 .suggestion {
-  padding: 0.5rem 0.875rem;
+  width: 100%;
+  padding: 0.625rem 1rem;
   text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: background-color 0.15s;
+}
+
+.suggestion:hover {
+  color: var(--brand-dark);
   background: var(--brand-soft);
-  border: 0;
-  border-radius: 12px;
+  border-color: var(--brand);
 }
 
 .chat form {
@@ -356,11 +398,12 @@ select,
 }
 
 .chat form button {
-  padding: 0.5rem 1rem;
+  padding: 0.625rem 1.125rem;
   color: #fff;
-  background: var(--brand);
+  font-weight: 500;
+  background: var(--brand-strong);
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
 }
 
 .chat form button:disabled {
@@ -370,6 +413,10 @@ select,
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header .muted {
+    display: none;
   }
 
   .chat {

@@ -47,7 +47,7 @@ El equipo de **operaciones de Rappi**, que necesita saber qué pasó, cuándo y 
 | Jue 5 feb, 9:08 p. m. | 7 min | 32,9 % | Alta |
 
 - El tablero y el chatbot dan la misma cifra para la misma pregunta.
-- El chatbot acierta las 5 preguntas de `npm run eval`, incluidas la que los datos no permiten responder y la que está fuera de tema.
+- El chatbot acierta las 12 preguntas de `npm run eval`, incluidas la que los datos no permiten responder y la que está fuera de tema.
 - La aplicación está disponible en una URL pública.
 
 ## Alcance del chatbot
