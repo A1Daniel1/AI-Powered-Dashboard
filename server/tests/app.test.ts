@@ -1,6 +1,7 @@
 import express from 'express';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { createApp } from '../src/app.js';
 import { errorHandler, HttpError } from '../src/http/errors.js';
 
@@ -39,6 +40,14 @@ describe('errorHandler', () => {
     const res = await request(appThatThrows(new HttpError(409, 'conflict', 'Ya existe'))).get('/');
     expect(res.status).toBe(409);
     expect(res.body).toEqual({ error: { code: 'conflict', message: 'Ya existe' } });
+  });
+
+  it('un error de validación de zod da 400 e indica el campo', async () => {
+    const { error } = z.object({ desde: z.string() }).safeParse({});
+    const res = await request(appThatThrows(error!)).get('/');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('validation');
+    expect(res.body.error.message).toMatch(/^desde: /);
   });
 
   it('un error inesperado da 500 sin exponer detalles', async () => {

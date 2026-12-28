@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { ZodError } from 'zod';
 
 // Error con estado HTTP y mensaje apto para mostrar al cliente.
 export class HttpError extends Error {
@@ -21,6 +22,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
 
   if (err instanceof HttpError) {
     res.status(err.status).json({ error: { code: err.code, message: err.message } });
+    return;
+  }
+  if (err instanceof ZodError) {
+    const message = err.issues
+      .map((issue) => (issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message))
+      .join('; ');
+    res.status(400).json({ error: { code: 'validation', message } });
     return;
   }
   if (err?.type === 'entity.parse.failed') {
