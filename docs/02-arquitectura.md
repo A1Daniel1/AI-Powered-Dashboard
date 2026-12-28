@@ -76,7 +76,7 @@ Gemini entiende la pregunta y redacta; **las cifras las calcula el código**. El
 Las fechas van como `AAAA-MM-DD`, en hora de Colombia. Un parámetro inválido o desconocido responde 400 y un rango sin datos, 404.
 
 ## Despliegue en Vercel
-- `vercel.json` compila la web y publica `web/dist`. `/health` y `/api/*` van a la función `api/index.ts`, que usa la misma app de Express y lleva los CSV incluidos.
+- `vercel.json` compila la web y publica `web/dist`. `/health` y `/api/*` van a la función `api/index.js`, que usa la misma app de Express y lleva los CSV incluidos.
 - Los datos se cargan una vez por instancia y se reutilizan entre solicitudes. La primera solicitud después de un rato sin uso tarda más.
 - La función no guarda estado: el historial del chat vivirá en el navegador.
 - `GEMINI_API_KEY` se configura como variable del proyecto.

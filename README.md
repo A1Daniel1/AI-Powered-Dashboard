@@ -25,7 +25,7 @@ La web queda en http://localhost:5173 y el API en http://localhost:3000.
 | `npm start` | Sirve el API y la web compilada en un solo puerto (requiere `npm run build`) |
 
 ## Despliegue en Vercel
-`vercel.json` define todo: Vercel publica la web compilada y ejecuta el API como una función (`api/index.ts`), con los CSV incluidos.
+`vercel.json` define todo: Vercel publica la web compilada y ejecuta el API como una función (`api/index.js`), con los CSV incluidos.
 
 ```bash
 vercel          # versión de prueba

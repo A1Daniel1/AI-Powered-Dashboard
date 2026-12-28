@@ -3,7 +3,7 @@ import { DATA_DIR } from './config.js';
 import { loadDataset } from './data/load.js';
 import { createMetricsService } from './metrics/service.js';
 
-// Carga los datos y arma la app. Lo usan el servidor local (index.ts) y la función de Vercel (api/index.ts).
+// Carga los datos y arma la app. Lo usan el servidor local (index.ts) y la función de Vercel (api/index.js).
 export function bootstrap() {
   const dataset = loadDataset(DATA_DIR);
   const { files, uniqueFiles, duplicates, skipped, readings } = dataset.quality;
